@@ -8,6 +8,8 @@ __pycache__/
 data/raw/
 data/frames/
 data/*.duckdb
-models/*.onnx
+models/
+data/teacher_labels.csv
+data/vision_predictions.csv
 data/camera_log.csv
 data/events_log.jsonl
