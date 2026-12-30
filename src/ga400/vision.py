@@ -5,6 +5,9 @@ Output: a grid saying how many vehicles are centered in each cell. The grid adds
 
 It learns from a large pretrained detector (teacher.py): both how many vehicles there are and
 where. No camera identity is given to it, so it can be tried on cameras it has never seen.
+
+Daylight only: at night the detector mostly sees headlight glare and answers "no vehicles", so
+its night labels are wrong and would teach the network that dark roads are empty.
 """
 import argparse
 import json
@@ -24,6 +27,7 @@ STRIDE = 8
 GRID = (SIZE[1] // STRIDE + (SIZE[1] % STRIDE > 0), SIZE[0] // STRIDE)  # rows, columns
 MODEL = ROOT / "models" / "roadcount.pt"
 LABELS = ROOT / "data" / "teacher_labels.csv"
+DAYLIGHT = (8 * 60, 17 * 60 + 15)  # minutes after midnight, late December: sun up 7:42 to 17:38
 
 
 class RoadCount(nn.Module):
@@ -69,9 +73,9 @@ def load_labels() -> pd.DataFrame:
     d = pd.read_csv(LABELS).drop_duplicates("file")
     d = d[np.array([(FRAMES / f).exists() for f in d.file])].reset_index(drop=True)
     d["ts"] = pd.to_datetime(d.file.str.extract(r"(\d{8}T\d{6})")[0], format="%Y%m%dT%H%M%S")
-    hour = (d.ts - pd.Timedelta(hours=5)).dt.hour  # Eastern time, winter
-    d["daylight"] = hour.between(8, 16)
-    return d
+    local = d.ts.dt.tz_localize("UTC").dt.tz_convert("America/New_York")
+    minute = local.dt.hour * 60 + local.dt.minute
+    return d[minute.between(*DAYLIGHT)].reset_index(drop=True)
 
 
 def split(d: pd.DataFrame, seed: int = 7) -> pd.Series:
@@ -145,9 +149,7 @@ def main(epochs: int) -> None:
                train_seconds=secs, ms_per_picture=round(ms))
     for name, q in d[d.split != "train"].groupby("split"):
         base = q.camera_id.map(tr.groupby("camera_id")["count"].mean()).fillna(tr["count"].mean())
-        for light, z in (("all", q), ("daylight", q[q.daylight]), ("dark", q[~q.daylight])):
-            if len(z) >= 10:
-                out[f"{name}, {light}"] = {**report(z["count"], z.roadcount, base[z.index]), "cameras": int(z.camera_id.nunique())}
+        out[name] = {**report(q["count"], q.roadcount, base), "cameras": int(q.camera_id.nunique())}
     names = camera_table()
     d["camera"], d["group"] = d.camera_id.map(names.name), d.camera_id.map(names.group)
     d.drop(columns="boxes").to_csv(ROOT / "data" / "vision_predictions.csv", index=False)
