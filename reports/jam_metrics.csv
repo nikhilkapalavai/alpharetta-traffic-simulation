@@ -1,0 +1,6 @@
+method,days,correct,accuracy_pct,jams,jams_caught,clear_days,clear_caught
+always jammed,189,137,72.5,137,137,52,0
+same as last week,189,171,90.5,137,130,52,41
+"Mon-Thu jammed, Fri clear",189,175,92.6,137,137,52,38
+"model, night before",189,177,93.7,137,134,52,43
+"model, 5 a.m.",189,177,93.7,137,134,52,43
