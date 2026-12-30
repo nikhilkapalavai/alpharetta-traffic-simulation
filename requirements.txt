@@ -1,6 +1,5 @@
 pandas
 numpy
-pyarrow
 duckdb
 lightgbm
 scikit-learn

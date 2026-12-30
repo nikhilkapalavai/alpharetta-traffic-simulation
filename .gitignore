@@ -9,3 +9,5 @@ data/raw/
 data/frames/
 data/*.duckdb
 models/*.onnx
+data/camera_log.csv
+data/events_log.jsonl
