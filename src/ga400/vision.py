@@ -12,6 +12,7 @@ its night labels are wrong and would teach the network that dark roads are empty
 import argparse
 import json
 import time
+import zlib
 
 import numpy as np
 import pandas as pd
@@ -78,13 +79,16 @@ def load_labels() -> pd.DataFrame:
     return d[minute.between(*DAYLIGHT)].reset_index(drop=True)
 
 
-def split(d: pd.DataFrame, seed: int = 7) -> pd.Series:
-    """Two honest tests. 'new camera': one camera in five is never trained on.
+def held_out(camera_id) -> bool:
+    return zlib.crc32(str(camera_id).encode()) % 5 == 0
+
+
+def split(d: pd.DataFrame) -> pd.Series:
+    """Two honest tests. 'new camera': about one camera in five is never trained on, picked by its
+    number so the list stays the same when more cameras or pictures arrive.
     'new time': the latest fifth of the collection period, on cameras that were trained on."""
-    cams = np.sort(d.camera_id.unique())
-    held = set(np.random.default_rng(seed).permutation(cams)[: max(1, len(cams) // 5)])
     late = d.ts >= d.ts.quantile(0.8)
-    return pd.Series(np.where(d.camera_id.isin(held), "new camera", np.where(late, "new time", "train")), d.index)
+    return pd.Series(np.where(d.camera_id.map(held_out), "new camera", np.where(late, "new time", "train")), d.index)
 
 
 def augment(x: torch.Tensor, g: torch.Tensor):
