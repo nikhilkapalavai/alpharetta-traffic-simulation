@@ -36,13 +36,16 @@ Days split cleanly into two groups, so moving that cut-off anywhere from 80% to 
 | [Open-Meteo](https://open-meteo.com/en/docs) | Weather forecasts as issued a day earlier, so the model never sees the future |
 | Fulton County Schools calendars | School days |
 | [Songkick venue history](https://www.songkick.com/venues/15172-ameris-bank-amphitheatre/gigography) | Concert dates at Ameris Bank Amphitheatre |
-| [511GA cameras](https://511ga.org/cctv) | Live pictures for the vehicle counter |
+| [511GA cameras](https://511ga.org/cctv) | Pictures for the vehicle counter |
 
 ## Camera vehicle counter
 
-`cameras.py` logs eight live cameras within 511GA's limit of 10 calls a minute. `vision.py` defines **RoadCount**, a small network
-(about 142,000 parameters) that learns from a large pretrained detector and then counts vehicles by itself.
-Results will be added once a full morning of daylight pictures has been collected. Pictures are kept local and never published.
+`cameras.py` rotates through 111 cameras on GA 400 and Alpharetta streets, one every 7 seconds, inside 511GA's limit of 10 calls a minute.
+Each camera's picture changes about every 15 minutes, so following many cameras gives far more data than watching a few.
+
+`vision.py` defines **RoadCount**, a small network built for these cameras. It learns from a large pretrained detector how many vehicles
+are in a picture and where they are. It is tested on cameras it never trained on.
+Results will be added once enough daylight pictures have been collected. Pictures stay on the collecting computer and are never published.
 
 ## Run it
 

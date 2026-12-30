@@ -21,26 +21,38 @@ OUT = ROOT / "data" / "teacher_labels.csv"
 BANNER = 22  # pixels of caption text along the top of each picture
 
 
+SIZES = (800,)  # adding a second pass at 480 found few extra vehicles and doubled the time
+MIN_SCORE = 0.35
+
+
 def load_teacher():
-    m = fasterrcnn_resnet50_fpn_v2(weights=FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1, box_score_thresh=0.35,
+    m = fasterrcnn_resnet50_fpn_v2(weights=FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1, box_score_thresh=MIN_SCORE,
                                    box_detections_per_img=200)
     return m.eval()
 
 
 @torch.inference_mode()
 def detect(model, img: Image.Image) -> list:
-    x = to_tensor(img.resize((img.width * 2, img.height * 2), Image.BICUBIC))
-    r = model([x])[0]
-    out = []
-    for b, l, s in zip(r["boxes"].numpy() / 2, r["labels"].tolist(), r["scores"].tolist()):
-        if l in VEHICLES and (b[1] + b[3]) / 2 > BANNER and (b[2] - b[0]) < 0.6 * img.width:
-            out.append((*b.round(1), s))
-    # the same vehicle is sometimes found twice, as a car and as a truck
+    x, found = to_tensor(img), []
+    for size in SIZES:
+        model.transform.min_size = (size,)
+        r = model([x])[0]
+        for b, l, s in zip(r["boxes"].numpy(), r["labels"].tolist(), r["scores"].tolist()):
+            if l in VEHICLES and (b[1] + b[3]) / 2 > BANNER and (b[2] - b[0]) < 0.6 * img.width:
+                found.append((*b.round(1), s))
+    # the same vehicle is often found twice: as both a car and a truck
     keep = []
-    for d in sorted(out, key=lambda d: -d[4]):
-        if all(iou(d, k) < 0.55 for k in keep):
+    for d in sorted(found, key=lambda d: -d[4]):
+        if all(iou(d, k) < 0.45 and inside(d, k) < 0.8 for k in keep):
             keep.append(d)
     return keep
+
+
+def inside(a, b) -> float:
+    """Share of the smaller box that lies within the larger one."""
+    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    small = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+    return max(0, w) * max(0, h) / max(small, 1e-6)
 
 
 def iou(a, b) -> float:
