@@ -1,0 +1,16 @@
+horizon,model,n,mae,mae_6am_8pm,wape_pct
+1,persistence,13200,607.65,695.72,18.52
+1,same hour last week,13200,253.43,350.37,7.72
+1,usual for this hour,13200,196.79,269.64,6.0
+1,"usual, scaled to now",13200,150.55,201.77,4.59
+1,all sources,13200,136.02,181.99,4.15
+2,persistence,13200,1113.96,1209.9,33.95
+2,same hour last week,13200,253.43,350.37,7.72
+2,usual for this hour,13200,196.79,269.64,6.0
+2,"usual, scaled to now",13200,192.62,257.96,5.87
+2,all sources,13200,157.69,210.25,4.81
+3,persistence,13200,1538.44,1563.3,46.89
+3,same hour last week,13200,253.43,350.37,7.72
+3,usual for this hour,13200,196.79,269.64,6.0
+3,"usual, scaled to now",13200,223.27,299.88,6.8
+3,all sources,13200,168.32,225.19,5.13

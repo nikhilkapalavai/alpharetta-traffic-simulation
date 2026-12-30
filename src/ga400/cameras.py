@@ -7,6 +7,7 @@ say whether they may be redistributed, so they are never published.
 """
 import argparse
 import csv
+import hashlib
 import io
 import json
 import os
@@ -67,6 +68,7 @@ def run(minutes: float) -> None:
     new = not LOG.exists()
     key = os.environ.get("GA511_API_KEY")
     end = time.time() + minutes * 60
+    last: dict[int, str] = {}  # the site repeats a picture for a few minutes; keep each one once
     s = requests.Session()
     s.headers["User-Agent"] = "python-requests (student traffic research)"
     with LOG.open("a", newline="", encoding="utf-8") as f:
@@ -81,8 +83,11 @@ def run(minutes: float) -> None:
                 try:
                     raw, img = fetch(cam, s)
                     size = len(raw)
+                    digest = hashlib.sha1(raw).hexdigest()
                     if is_placeholder(img):
                         status = "down"
+                    elif last.get(cam) == digest:
+                        status = "same"
                     else:
                         status = "ok"
                         bright = round(float(np.asarray(img.convert("L")).mean()), 1)
@@ -90,6 +95,7 @@ def run(minutes: float) -> None:
                         d.mkdir(exist_ok=True)
                         name = f"{cam}/{now:%Y%m%dT%H%M%S}.jpg"
                         (FRAMES / name).write_bytes(raw)
+                        last[cam] = digest
                 except (requests.RequestException, OSError) as e:
                     status = f"error:{type(e).__name__}"
                 w.writerow([now.isoformat(timespec="seconds"), cam, status, size, bright, name])
