@@ -7,8 +7,9 @@
   Songkick is maintained by its users, so a show may be missing. No start times are listed there.
 
 ## eye_counts.csv
-Vehicles counted in 12 pictures from cameras the counting model never trains on. The counts were
-written down before any model result was seen. An AI assistant read them from the pictures, not a
-person, and far-away cars are a few pixels wide, so counts above about 15 are estimates. Parked
-cars are included, because the detector that makes the training labels counts them too. The
-detector's labels for picture 7 (camera 23298) had already been seen; the other 11 were blind.
+Vehicles counted in 20 pictures from cameras the counting model never trains on: 12 from around noon
+and 8 from just after 5 p.m. on December 30, 2026. The counts were written down before the final model
+was trained and without seeing its counts for these pictures. An AI assistant read them from the pictures,
+not a person, and far-away cars are a few pixels wide, so counts above about 15 are estimates.
+Parked cars are included, because the detector that makes the training labels counts them too.
+The detector's labels for picture 7 (camera 23298) had already been seen; the other 19 were blind.
