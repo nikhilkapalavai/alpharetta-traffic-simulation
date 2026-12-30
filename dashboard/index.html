@@ -101,6 +101,23 @@
     </div>
   </section>
 
+  <section class="ga-sec" id="cameras">
+    <h2>Counting vehicles from live traffic cameras</h2>
+    <div class="ga-row">
+      <div class="ga-card" id="card-cameras" data-embeddable>
+        <h3>Our own network against a much larger detector</h3>
+        <p class="ga-note">Each dot is one daylight picture from a camera the network never trained on. On the line, both counted the same</p>
+        <div class="ga-plot dash-skeleton" data-draw="cameras" data-source="camera_counts"></div>
+      </div>
+      <div class="ga-card" id="card-camera-score" data-embeddable>
+        <h3>Gap to the detector on cameras it had never seen</h3>
+        <div class="ga-big"><span data-draw="v-error" data-source="camera_summary" data-field="error">—</span> vehicles</div>
+        <p class="ga-note">a picture on average, where the detector finds <span data-draw="v-mean_count" data-source="camera_summary" data-field="mean_count">—</span>. Likely range <span data-draw="v-error_low" data-source="camera_summary" data-field="error_low">—</span> to <span data-draw="v-error_high" data-source="camera_summary" data-field="error_high">—</span>. Always guessing the average is off by <span data-draw="v-error_guess" data-source="camera_summary" data-field="error_guess">—</span></p>
+        <p class="ga-note">Trained on <span data-draw="v-train_pictures" data-source="camera_summary" data-field="train_pictures">—</span> pictures from <span data-draw="v-train_cameras" data-source="camera_summary" data-field="train_cameras">—</span> cameras, tested on <span data-draw="v-pictures" data-source="camera_summary" data-field="pictures">—</span> pictures from <span data-draw="v-cameras" data-source="camera_summary" data-field="cameras">—</span> others. This gap is not the true error, because the detector itself overlooks small, far-away cars. So <span data-draw="v-eye_pictures" data-source="camera_summary" data-field="eye_pictures">—</span> of the test pictures were also counted by eye by an AI assistant: the network missed that count by <span data-draw="v-eye_error" data-source="camera_summary" data-field="eye_error">—</span> on average, the detector by <span data-draw="v-eye_detector_error" data-source="camera_summary" data-field="eye_detector_error">—</span>, and always guessing the average by <span data-draw="v-eye_guess" data-source="camera_summary" data-field="eye_guess">—</span></p>
+      </div>
+    </div>
+  </section>
+
   <details id="notes"><summary>How to read this, and what it cannot tell you</summary>
     <ul>
       <li><b>Jam:</b> a workday morning when the lowest hourly flow from 7 to 10 a.m. falls under 85% of the 6 a.m. flow and then recovers. It is read from counts, because no public speed data exists here.</li>
@@ -108,8 +125,9 @@
       <li><b>Trained once or retrained:</b> retraining also adds data. A control refreshed monthly on the same amount of data recovered about 60% of the gain, so most of it comes from staying current.</li>
       <li><b>Likely range:</b> 95% range from resampling whole days.</li>
       <li><b>Not live:</b> the public counts end in December 2025. This tests how well the method works; it does not forecast today.</li>
+      <li><b>Camera counts:</b> daylight only. At night the detector that makes the training labels mostly sees glare. Parked cars in view are counted too. The camera counts are not used in the forecast, because the hourly counts end before the cameras were recorded.</li>
       <li><b>Not covered:</b> crashes and the 2026 lane closure, which the public data does not include.</li>
-      <li><b>Sources:</b> US DOT Travel Monitoring Analysis System, Open-Meteo day-ahead forecasts, Fulton County Schools calendars, Songkick venue history.</li>
+      <li><b>Sources:</b> US DOT Travel Monitoring Analysis System, Open-Meteo day-ahead forecasts, Fulton County Schools calendars, Songkick venue history, 511GA cameras.</li>
     </ul>
   </details>
 </div>
@@ -123,6 +141,12 @@ const hr = (h) => (h % 24 === 0 ? '12 a.m.' : h === 12 ? 'noon' : h < 12 ? `${h}
   dash.draw('s-' + k, (el) => {
     const s = dash.data('summary');
     el.textContent = s.status === 'ok' && s.data.length ? (k === 'vehicles_per_day' ? fmt(n(s.data[0][k])) : s.data[0][k]) : '—';
+  }));
+
+['train_pictures','train_cameras','pictures','cameras','error','error_low','error_high','error_guess','mean_count','eye_pictures','eye_error','eye_detector_error','eye_guess'].forEach((k) =>
+  dash.draw('v-' + k, (el) => {
+    const s = dash.data('camera_summary'), v = s.status === 'ok' && s.data.length ? n(s.data[0][k]) : NaN;
+    el.textContent = isNaN(v) ? '—' : /pictures|cameras/.test(k) ? fmt(v) : d3.format('.1f')(v);
   }));
 
 // Shared frame: clears the box, says if the data failed, hands back an svg sized to the box.
@@ -241,6 +265,22 @@ dash.draw('stale', (el) => {
   lines(f, { band: true, xs: f.rows.map((r) => r.month), xf: (d) => mon(new Date(d + '-01')), series: [
     { n: 'Usual count', c: 'var(--cds-chart-muted)', thin: true, dash: '4 3', v: f.rows.map((r) => n(r.usual_count)) },
     { n: 'Trained once', c: C()[1], v: f.rows.map((r) => n(r.trained_once)) }, { n: 'Retrained monthly', c: C()[0], v: f.rows.map((r) => n(r.retrained_monthly)) }] });
+});
+
+dash.draw('cameras', (el) => {
+  const f = frame(el, 'camera_counts', 340, 'Vehicles counted by the network against vehicles found by the detector, one dot per picture');
+  if (!f) return;
+  const m = { t: 12, r: 14, b: 44, l: 40 }, top = d3.max(f.rows, (r) => Math.max(n(r.detector), n(r.roadcount)));
+  const x = d3.scaleLinear().domain([0, top]).nice(5).range([m.l, f.w - m.r]), y = d3.scaleLinear().domain(x.domain()).range([f.h - m.b, m.t]);
+  f.svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(f.w - m.l - m.r)));
+  f.svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', f.h - m.b + 18).attr('text-anchor', 'middle').text((d) => d);
+  f.svg.append('text').attr('x', f.w - m.r).attr('y', f.h - 4).attr('text-anchor', 'end').text('Vehicles the detector found');
+  f.svg.append('text').attr('x', m.l + 6).attr('y', m.t + 12).text('Vehicles our network counted');
+  f.svg.append('line').attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(x.domain()[1])).attr('y2', y(y.domain()[1])).style('stroke', 'var(--cds-chart-reference)');
+  const g = f.svg.selectAll('g.r').data(f.rows).join('g').attr('class', 'r').attr('transform', (r) => `translate(${x(n(r.detector))},${y(n(r.roadcount))})`);
+  g.append('circle').attr('r', 4.5).style('fill', C()[0]).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5);
+  g.append('circle').attr('r', 11).attr('fill', 'transparent');
+  g.on('pointermove', (e, r) => { const p = d3.pointer(e, f.svg.node()); f.show(p[0], p[1], [`${r.camera}, ${r.time}`, `Network ${r.roadcount}, detector ${r.detector}`]); }).on('pointerleave', f.hide);
 });
 
 dash.draw('concert', (el) => {

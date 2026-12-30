@@ -9,7 +9,7 @@
 body{margin:0;background:var(--color-bg);font:15px system-ui,sans-serif}#dash-root{max-width:1120px;margin:0 auto;padding:28px 20px}
 </style></head><body><div id="dash-root"></div>
 <script type="module">
-const FILES={summary:'summary',profile:'morning_profile',weekday:'jam_by_weekday',forecast:'forecast_2h',horizon:'error_by_horizon',sources:'source_value',retraining:'retraining',concerts:'concert_effect'};
+const FILES={summary:'summary',profile:'morning_profile',weekday:'jam_by_weekday',forecast:'forecast_2h',horizon:'error_by_horizon',sources:'source_value',retraining:'retraining',concerts:'concert_effect',camera_counts:'camera_counts',camera_summary:'camera_summary'};
 const store={},draws={};
 window.dash={colors:['#2a6fdb','#d9622b'],data:(id)=>store[id]??{status:'loading',data:[]},
   draw:(k,fn)=>{if(fn)draws[k]=fn;document.querySelectorAll(`[data-draw="${k}"]`).forEach((e)=>draws[k](e));}};
