@@ -107,7 +107,7 @@ def report(y, p, base) -> dict:
 
 def main(epochs: int) -> None:
     d = pd.read_csv(ROOT / "data" / "teacher_labels.csv")
-    d = d[d.camera_id.isin(CAMS) & [(FRAMES / f).exists() for f in d.file]].reset_index(drop=True)
+    d = d[d.camera_id.isin(CAMS) & np.array([(FRAMES / f).exists() for f in d.file])].reset_index(drop=True)
     te = split(d)
     t = time.time()
     m = train(d[~te], epochs)
