@@ -1,0 +1,112 @@
+id,name,view,group
+23245,GDOT-1477,SR400 N before I285 MM 6.8,GA 400
+23268,GDOT-1473,SR400 N before I285 MM 6.8,GA 400
+23292,GDOT-1472,SR400 N before GlenridgeConn MM 6.3,GA 400
+23244,GDOT-1474,SR400 S before I-285 MM 7.1,GA 400
+23246,GDOT-1480,SR400 S past AbernathyRd MM 8.2,GA 400
+23247,GDOT-1484,SR400 N before MtVernonHwy MM 8,GA 400
+23248,GDOT-1489,SR400 S before AbernathyRd MM 9.1,GA 400
+23249,GDOT-1492,SR400 S before SpaldingDr MM 10.1,GA 400
+23269,GDOT-1476,SR400 N before HammondDr MM 7.2,GA 400
+23270,GDOT-1479,SR400 S past AbernathyRd MM 8.2,GA 400
+23271,GDOT-1483,SR400 N before MtVernonHwy MM 7.9,GA 400
+23272,GDOT-1488,SR400 S before AbernathyRd MM 9.1,GA 400
+23273,GDOT-1491,SR400 N before SpaldingDr MM 10,GA 400
+23274,GDOT-1494,SR400 N before PittsRd MM 10.7,GA 400
+23293,GDOT-1475,SR400 S before I-285 MM 7.1,GA 400
+23295,GDOT-1482,SR400 S before HammondDr MM 7.7,GA 400
+23296,GDOT-1487,SR400 N past AbernathyRd MM 8.4,GA 400
+23297,GDOT-1490,SR400 S past SpaldingDr MM 9.5,GA 400
+23298,GDOT-1493,SR400 S before SpaldingDr MM 10.1,GA 400
+24629,GDOT-0832,SR400 S at NorthridgeRd MM 12,GA 400
+24630,GDOT-0835,SR400 S past SR140 MM 14,GA 400
+24631,GDOT-0838,SR400 S before SR140 MM 15.5,GA 400
+24632,GDOT-0841,SR400 S past HaynesBridgeRd MM 17.6,GA 400
+24633,GDOT-0844,SR400 S at SR120 MM 19.5,GA 400
+24634,GDOT-0847,SR400 N at WindwardPkwy MM 21.1,GA 400
+24635,GDOT-0850,SR400 S past McFarlandPkwy MM 22.7,GA 400
+24636,GDOT-0853,SR400 N at McFarlandPkwy MM 23.9,GA 400
+24637,GDOT-0856,SR400 N at SR20 MM 30.9,GA 400
+24840,GDOT-0831,SR400 N before NorthridgeRd MM 11.5,GA 400
+24841,GDOT-0834,SR400 S past SR140 MM 13.3,GA 400
+24842,GDOT-0837,SR400 S at SR140 MM 14.9,GA 400
+24843,GDOT-0840,SR400 S before MansellRd MM 16.9,GA 400
+24844,GDOT-0843,SR400 S at KimballBridgeRd MM 18.9,GA 400
+24845,GDOT-0849,SR400 N before McGinnisFerryRd MM 22.1,GA 400
+24846,GDOT-0852,SR400 S past McFarlandPkwy MM 23.7,GA 400
+24847,GDOT-0855,SR400 S at SR141 MM 28,GA 400
+25047,GDOT-0833,SR400 S before NorthridgeRd MM 12.7,GA 400
+25048,GDOT-0836,SR400 N before SR140 MM 14.6,GA 400
+25049,GDOT-0839,SR400 S at MansellRd MM 16.3,GA 400
+25050,GDOT-0842,SR400 N at HaynesBridgeRd MM 18.2,GA 400
+25051,GDOT-0845,SR400 N past WebbBridgeRd MM 20.2,GA 400
+25052,GDOT-0848,SR400 N past WindwardPkwy MM 21.2,GA 400
+25053,GDOT-0851,SR400 N past UnionHillRd MM 23.2,GA 400
+25054,GDOT-0854,SR400 S before McFarlandPkwy MM 25.2,GA 400
+25425,GDOT-0846,SR400 S past WindwardPkwy MM 20.7,GA 400
+20977,GDOT-0806,SR400 N past I-85 MM 0.6,GA 400
+20555,GDOT-0807,SR400 S before I-85 MM 0.6,GA 400
+21698,GDOT-0808,SR400 S before SidneyMarcusBlvd MM 1.1,GA 400
+20978,GDOT-0809,SR400 N before SR141 MM 1.2,GA 400
+20556,GDOT-0810,SR400 S past SR141 MM 1.6,GA 400
+21699,GDOT-0811,SR400 N past I-85 MM 2.1,GA 400
+20979,GDOT-0812,SR400 N past I-85 MM 2.1,GA 400
+20557,GDOT-0813,SR400 N past LenoxRd MM 2.1,GA 400
+21700,GDOT-0814,SR400 N before LenoxRd MM 2.6,GA 400
+20980,GDOT-0815,SR400 S past LenoxRd MM 2.6,GA 400
+20558,GDOT-0816,SR400 N past LenoxRd MM 2.7,GA 400
+21701,GDOT-0817,SR400 N before WieucaRd MM 3.1,GA 400
+20981,GDOT-0818,SR400 S past MountainWay MM 3.9,GA 400
+20559,GDOT-0819,SR400 N past LenoxRd MM 3.6,GA 400
+21702,GDOT-0820,SR400 S before GlenridgeConn MM 4.7,GA 400
+20982,GDOT-0821,SR400 N at WindsorPkwy MM 5.1,GA 400
+20560,GDOT-0822,SR400 S past GlenridgeConn MM 4.8,GA 400
+21703,GDOT-0823,SR400 S past I-285 MM 5.5,GA 400
+23687,FORS-0035,SR 400 at Settingdown Rd,GA 400
+24062,FORS-0036,SR 400 at Hubbard Town Rd,GA 400
+24438,FORS-0037,SR 400 at Jot-Em-Down Rd,GA 400
+23686,FORS-0031,SR 400 NB at Pilgrim Mill Rd,GA 400
+24056,FORS-0017,SR 400 NB at Bald Ridge Marina,GA 400
+24436,FORS-0030,SR 400 NB at McFarland Pkwy,GA 400
+24061,FORS-0032,SR 400 SB at Pilgrim Mill Rd,GA 400
+24054,FORS-0011,SR 400 SB Ramps at McFarland Pkwy,GA 400
+23833,ALPH-0029,Academy St at Park Plaza,Alpharetta streets
+23839,ALPH-0048,Academy St at Haynes Bridge Rd,Alpharetta streets
+23456,ALPH-0037,Haynes Bridge Rd at Woodhaven Way,Alpharetta streets
+23829,ALPH-0017,Haynes Bridge Rd at Alpharetta Crossing,Alpharetta streets
+24208,ALPH-0036,Haynes Bridge Rd at Devore,Alpharetta streets
+24205,ALPH-0027,Mayfield Rd at Canton St,Alpharetta streets
+23827,ALPH-0003,Milton Ave at Canton St,Alpharetta streets
+23454,ALPH-0031,North Point Pkwy at Webb Bridge Rd,Alpharetta streets
+23459,ALPH-0047,North Point Pkwy at Morris Rd,Alpharetta streets
+24209,ALPH-0040,North Point Pkwy at Preston Ridge Rd,Alpharetta streets
+22378,ALPH-0050,Rucker Rd at Charlotte Dr,Alpharetta streets
+23830,ALPH-0020,Rucker Rd at Wills Rd,Alpharetta streets
+23457,ALPH-0041,SR 120 at Kingry Ln,Alpharetta streets
+23837,ALPH-0042,SR 120 at Willis Park Pool,Alpharetta streets
+24210,ALPH-0043,SR 120 at Roswell St,Alpharetta streets
+23448,ALPH-0005,Old Milton Pkwy at Westside Pkwy,Alpharetta streets
+23450,ALPH-0019,Old Milton Pkwy at Northwinds Pkwy,Alpharetta streets
+23451,ALPH-0022,Old Milton Pkwy at SR 400 SB Ramp,Alpharetta streets
+23452,ALPH-0025,Old Milton Pkwy at Brookside Pkwy,Alpharetta streets
+23831,ALPH-0023,Old Milton Pkwy at SR 400 NB Ramp,Alpharetta streets
+24200,ALPH-0004,Old Milton Pkwy at North Point Pkwy,Alpharetta streets
+24202,ALPH-0018,Old Milton Pkwy at State Bridge Way,Alpharetta streets
+24203,ALPH-0021,Old Milton Pkwy at Haynes Bridge Rd,Alpharetta streets
+24204,ALPH-0024,Old Milton Pkwy at Siemens Drway,Alpharetta streets
+23449,ALPH-0016,SR 9 at Wills Rd,Alpharetta streets
+23458,ALPH-0044,SR 9 at Cogburn St,Alpharetta streets
+23828,ALPH-0006,SR 9 at Old Milton Pkwy,Alpharetta streets
+23832,ALPH-0026,SR 9 at Mayfield Rd,Alpharetta streets
+23835,ALPH-0035,SR 9 at N Broad HAWK,Alpharetta streets
+23836,ALPH-0039,SR 9 at Marietta St,Alpharetta streets
+23838,ALPH-0045,SR 9 at Cumming St,Alpharetta streets
+24201,ALPH-0013,SR 9 at Windward Pkwy,Alpharetta streets
+24211,ALPH-0046,SR 9 at Windward Greens,Alpharetta streets
+23447,ALPH-0002,SR 9 at Academy St,Alpharetta streets
+23834,ALPH-0032,Webb Bridge Rd at Alpharetta HS,Alpharetta streets
+24212,ALPH-0049,Webb Bridge Rd at Morris Rd,Alpharetta streets
+23453,ALPH-0028,Westside Pkwy at Kimball Bridge Rd,Alpharetta streets
+23455,ALPH-0034,Westside Pkwy at Avalon Way,Alpharetta streets
+24206,ALPH-0030,Westside Pkwy at Webb Bridge Rd,Alpharetta streets
+24207,ALPH-0033,Westside Pkwy at Hawk,Alpharetta streets

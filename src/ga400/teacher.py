@@ -4,6 +4,7 @@ It is slow (seconds per picture on a laptop) but needs no labels of our own. Its
 teach the small network in vision.py. Only vehicles on the road area of each camera count.
 """
 import argparse
+import json
 
 import numpy as np
 import pandas as pd
@@ -12,7 +13,7 @@ from PIL import Image, ImageDraw
 from torchvision.models.detection import FasterRCNN_ResNet50_FPN_V2_Weights, fasterrcnn_resnet50_fpn_v2
 from torchvision.transforms.functional import to_tensor
 
-from .cameras import CAMERAS, FRAMES
+from .cameras import FRAMES
 from .config import ROOT
 
 VEHICLES = {3: "car", 4: "motorcycle", 6: "bus", 8: "truck"}
@@ -60,21 +61,28 @@ def draw(img: Image.Image, boxes: list) -> Image.Image:
     return img
 
 
-def main(limit: int) -> None:
+def main(limit: int, part: int, parts: int) -> None:
+    """Label new pictures. Several copies can share the work: --part 0 --parts 3, and so on."""
     done = set(pd.read_csv(OUT).file) if OUT.exists() else set()
-    todo = [f for f in sorted(FRAMES.glob("*/*.jpg"), key=lambda f: f.name) if f"{f.parent.name}/{f.name}" not in done][:limit]
+    todo = [f for f in sorted(FRAMES.glob("*/*.jpg"), key=lambda f: f.name) if f"{f.parent.name}/{f.name}" not in done]
+    todo = todo[part::parts][:limit]
+    if not todo:
+        return print("nothing new to label")
     model, rows = load_teacher(), []
     for f in todo:
-        if int(f.parent.name) in CAMERAS:
-            b = detect(model, Image.open(f).convert("RGB"))
-            rows.append(dict(file=f"{f.parent.name}/{f.name}", camera_id=int(f.parent.name), count=len(b),
-                             mean_score=round(float(np.mean([x[4] for x in b])), 3) if b else ""))
-    if rows:
-        pd.DataFrame(rows).to_csv(OUT, mode="a", header=not OUT.exists(), index=False)
+        img = Image.open(f).convert("RGB")
+        b = detect(model, img)
+        rows.append(dict(file=f"{f.parent.name}/{f.name}", camera_id=int(f.parent.name), count=len(b), width=img.width, height=img.height,
+                         boxes=json.dumps([[float(v) for v in x[:4]] for x in b])))
+    # one write at the end keeps parallel copies from mixing rows
+    pd.DataFrame(rows).to_csv(OUT, mode="a", header=not OUT.exists(), index=False)
     print(len(rows), "labelled")
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--limit", type=int, default=10_000)
-    main(p.parse_args().limit)
+    p.add_argument("--part", type=int, default=0)
+    p.add_argument("--parts", type=int, default=1)
+    a = p.parse_args()
+    main(a.limit, a.part, a.parts)

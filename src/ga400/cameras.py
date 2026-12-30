@@ -1,9 +1,13 @@
-"""Camera logger: one still per camera per minute from 511GA.
+"""Camera logger: rotates through GA 400 and Alpharetta cameras on 511GA.
 
-511GA documents a limit of 10 calls a minute, so at most 8 cameras are followed,
-which leaves 2 calls a minute for the events feed (needs GA511_API_KEY).
-Pictures stay on this computer (data/frames is git-ignored); GDOT's pages do not
-say whether they may be redistributed, so they are never published.
+Each picture on the site changes about every 15 minutes, so asking one camera every
+minute wastes calls. This logger spreads its calls over many cameras instead: one every
+7 seconds, about 8 a minute, inside 511GA's documented limit of 10. A camera that is
+down is skipped for an hour. Two calls a minute stay free for the events feed, which
+needs GA511_API_KEY.
+
+Pictures stay on this computer (data/frames is git-ignored). GDOT's pages do not say
+whether they may be redistributed, so they are never published.
 """
 import argparse
 import csv
@@ -15,6 +19,7 @@ import time
 from datetime import datetime, timezone
 
 import numpy as np
+import pandas as pd
 import requests
 from PIL import Image
 
@@ -25,19 +30,12 @@ LOG = ROOT / "data" / "camera_log.csv"
 EVENTS = ROOT / "data" / "events_log.jsonl"
 IMAGE_URL = "https://511ga.org/map/Cctv/{id}"
 EVENTS_URL = "https://511ga.org/api/v2/get/event"
-MAX_CAMERAS = 8
+GAP_SECONDS = 7
+RETRY_DOWN_SECONDS = 3600
 
-# id on 511GA -> (GDOT name, where it looks, GA 400 mile marker)
-CAMERAS = {
-    25048: ("GDOT-0836", "GA 400 N before SR 140", 14.6),
-    25049: ("GDOT-0839", "GA 400 S at Mansell Rd", 16.3),
-    24633: ("GDOT-0844", "GA 400 S at SR 120 / Old Milton", 19.5),
-    24635: ("GDOT-0850", "GA 400 S past McFarland Pkwy", 22.7),
-    24846: ("GDOT-0852", "GA 400 S past McFarland Pkwy", 23.7),
-    24636: ("GDOT-0853", "GA 400 N at McFarland Pkwy", 23.9),
-    25054: ("GDOT-0854", "GA 400 S before McFarland Pkwy", 25.2),
-    23456: ("ALPH-0037", "Haynes Bridge Rd at Woodhaven Way", None),
-}
+
+def camera_table() -> pd.DataFrame:
+    return pd.read_csv(ROOT / "data" / "reference" / "cameras.csv").set_index("id")
 
 
 def is_placeholder(img: Image.Image) -> bool:
@@ -63,50 +61,50 @@ def log_events(session: requests.Session, key: str) -> int:
 
 
 def run(minutes: float) -> None:
-    assert len(CAMERAS) <= MAX_CAMERAS, "stay inside 511GA's 10 calls a minute"
     FRAMES.mkdir(parents=True, exist_ok=True)
     new = not LOG.exists()
     key = os.environ.get("GA511_API_KEY")
     end = time.time() + minutes * 60
-    last: dict[int, str] = {}  # the site repeats a picture for a few minutes; keep each one once
     s = requests.Session()
     s.headers["User-Agent"] = "python-requests (student traffic research)"
+    last: dict[int, str] = {}  # the site repeats a picture until it changes; keep each one once
+    next_try = {int(c): 0.0 for c in camera_table().index}
+    events_at = 0.0
     with LOG.open("a", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         if new:
             w.writerow(["ts_utc", "camera_id", "status", "bytes", "brightness", "file"])
         while time.time() < end:
             t0 = time.time()
-            for cam in CAMERAS:
-                now = datetime.now(timezone.utc)
-                status, size, bright, name = "error", 0, "", ""
-                try:
-                    raw, img = fetch(cam, s)
-                    size = len(raw)
-                    digest = hashlib.sha1(raw).hexdigest()
-                    if is_placeholder(img):
-                        status = "down"
-                    elif last.get(cam) == digest:
-                        status = "same"
-                    else:
-                        status = "ok"
-                        bright = round(float(np.asarray(img.convert("L")).mean()), 1)
-                        d = FRAMES / str(cam)
-                        d.mkdir(exist_ok=True)
-                        name = f"{cam}/{now:%Y%m%dT%H%M%S}.jpg"
-                        (FRAMES / name).write_bytes(raw)
-                        last[cam] = digest
-                except (requests.RequestException, OSError) as e:
-                    status = f"error:{type(e).__name__}"
-                w.writerow([now.isoformat(timespec="seconds"), cam, status, size, bright, name])
-                time.sleep(1)
+            cam = min(next_try, key=next_try.get)  # the camera that has waited longest
+            now = datetime.now(timezone.utc)
+            status, size, bright, name, wait = "error", 0, "", "", 300.0
+            try:
+                raw, img = fetch(cam, s)
+                size, digest = len(raw), hashlib.sha1(raw).hexdigest()
+                if is_placeholder(img):
+                    status, wait = "down", RETRY_DOWN_SECONDS
+                elif last.get(cam) == digest:
+                    status = "same"
+                else:
+                    status, wait = "ok", 600.0
+                    bright = round(float(np.asarray(img.convert("L")).mean()), 1)
+                    (FRAMES / str(cam)).mkdir(exist_ok=True)
+                    name = f"{cam}/{now:%Y%m%dT%H%M%S}.jpg"
+                    (FRAMES / name).write_bytes(raw)
+                    last[cam] = digest
+            except (requests.RequestException, OSError) as e:
+                status = f"error:{type(e).__name__}"
+            next_try[cam] = max(time.time(), next_try[cam]) + wait
+            w.writerow([now.isoformat(timespec="seconds"), cam, status, size, bright, name])
             f.flush()
-            if key:
+            if key and time.time() - events_at > 60:
+                events_at = time.time()
                 try:
                     log_events(s, key)
                 except (requests.RequestException, ValueError) as e:
                     print("events:", type(e).__name__, flush=True)
-            time.sleep(max(0, 60 - (time.time() - t0)))
+            time.sleep(max(0, GAP_SECONDS - (time.time() - t0)))
 
 
 if __name__ == "__main__":
