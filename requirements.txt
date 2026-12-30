@@ -1,0 +1,13 @@
+pandas
+numpy
+pyarrow
+duckdb
+lightgbm
+scikit-learn
+requests
+pyogrio
+holidays
+matplotlib
+pillow
+onnxruntime
+pytest

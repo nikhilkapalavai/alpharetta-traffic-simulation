@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# secrets
+.env
+# large or re-creatable data
+data/raw/
+data/frames/
+data/*.duckdb
+models/*.onnx
