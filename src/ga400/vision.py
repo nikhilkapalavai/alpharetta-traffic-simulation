@@ -22,12 +22,14 @@ from torch import nn
 
 from .cameras import FRAMES, camera_table
 from .config import REPORTS, ROOT
+from .export import OUT
 
 SIZE = (448, 252)  # width, height
 STRIDE = 8
 GRID = (SIZE[1] // STRIDE + (SIZE[1] % STRIDE > 0), SIZE[0] // STRIDE)  # rows, columns
 MODEL = ROOT / "models" / "roadcount.pt"
 LABELS = ROOT / "data" / "teacher_labels.csv"
+EYE = ROOT / "data" / "reference" / "eye_counts.csv"
 DAYLIGHT = (8 * 60, 17 * 60 + 15)  # minutes after midnight, late December: sun up 7:42 to 17:38
 
 
@@ -130,11 +132,36 @@ def predict(m: RoadCount, files) -> np.ndarray:
     return np.concatenate([m(torch.stack([picture(FRAMES / f) for f in files[i:i + 16]]).float() / 255).numpy() for i in range(0, len(files), 16)])
 
 
-def report(y, p, base) -> dict:
-    y, p, base = (np.asarray(v, float) for v in (y, p, base))
-    return dict(pictures=len(y), cameras=None, mean_count=round(y.mean(), 2), error=round(abs(p - y).mean(), 2),
-                error_if_always_average=round(abs(base - y).mean(), 2),
-                correlation=round(float(np.corrcoef(y, p)[0, 1]), 3) if len(y) > 2 and y.std() > 0 else None)
+def camera_range(miss: pd.Series, camera: pd.Series, draws: int = 4000, seed: int = 7) -> list:
+    """95% range for an average miss, resampling whole cameras: pictures from one camera look alike."""
+    g = miss.groupby(camera).agg(["sum", "count"]).to_numpy(float)
+    pick = np.random.default_rng(seed).integers(0, len(g), (draws, len(g)))
+    means = g[pick, 0].sum(1) / g[pick, 1].sum(1)
+    return [round(float(v), 2) for v in np.percentile(means, [2.5, 97.5])]
+
+
+def score(q: pd.DataFrame, truth: str, guess: pd.Series) -> dict:
+    """Average miss of the network, and of a simple guess, against one column of counts."""
+    y, p = q[truth].astype(float), q.roadcount
+    miss = (p - y).abs()
+    return dict(pictures=len(q), cameras=int(q.camera_id.nunique()), mean_count=round(y.mean(), 2), error=round(miss.mean(), 2),
+                error_range=camera_range(miss, q.camera_id), bias=round((p - y).mean(), 2),
+                error_of_average_guess=round((guess - y).abs().mean(), 2),
+                correlation=round(float(np.corrcoef(y, p)[0, 1]), 3) if len(q) > 2 and y.std() > 0 else None)
+
+
+def results(d: pd.DataFrame, eye: pd.DataFrame) -> dict:
+    """Scores on held-out pictures. The detector's counts are not the truth, so a few pictures
+    from held-out cameras were also counted by eye (data/reference/eye_counts.csv)."""
+    tr = d[d.split == "train"]
+    out = {}
+    for name, q in d[d.split != "train"].groupby("split"):
+        out[name] = score(q, "count", q.camera_id.map(tr.groupby("camera_id")["count"].mean()).fillna(tr["count"].mean()))
+    q = d[d.split == "new camera"].merge(eye, on="file")
+    if len(q):
+        out["counted by eye"] = {**score(q, "count_by_eye", pd.Series(tr["count"].mean(), q.index)),
+                                 "detector_error": round((q["count"] - q.count_by_eye).abs().mean(), 2)}
+    return out
 
 
 def main(epochs: int) -> None:
@@ -143,22 +170,32 @@ def main(epochs: int) -> None:
     tr = d[d.split == "train"]
     t = time.time()
     m = train(tr, epochs)
-    secs = round(time.time() - t)
+    info = dict(train_pictures=len(tr), train_cameras=int(tr.camera_id.nunique()),
+                parameters=sum(p.numel() for p in m.parameters()), train_seconds=round(time.time() - t))
     t = time.time()
     d["roadcount"] = predict(m, d.file)
-    ms = 1000 * (time.time() - t) / len(d)
+    info["ms_per_picture"] = round(1000 * (time.time() - t) / len(d))
     MODEL.parent.mkdir(exist_ok=True)
     torch.save(m.state_dict(), MODEL)
-    out = dict(train_pictures=len(tr), train_cameras=int(tr.camera_id.nunique()), parameters=sum(p.numel() for p in m.parameters()),
-               train_seconds=secs, ms_per_picture=round(ms))
-    for name, q in d[d.split != "train"].groupby("split"):
-        base = q.camera_id.map(tr.groupby("camera_id")["count"].mean()).fillna(tr["count"].mean())
-        out[name] = {**report(q["count"], q.roadcount, base), "cameras": int(q.camera_id.nunique())}
+    save(d, info)
+
+
+def save(d: pd.DataFrame, info: dict) -> None:
     names = camera_table()
     d["camera"], d["group"] = d.camera_id.map(names.name), d.camera_id.map(names.group)
     d.drop(columns="boxes").to_csv(ROOT / "data" / "vision_predictions.csv", index=False)
-    (REPORTS / "vision.json").write_text(json.dumps(out, indent=2))
+    out = {**info, **results(d, pd.read_csv(EYE))}
+    (REPORTS / "vision.json").write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps(out, indent=2))
+    q = d[d.split == "new camera"]
+    local = q.ts.dt.tz_localize("UTC").dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d %H:%M")
+    pd.DataFrame({"camera": q.camera, "time": local, "detector": q["count"], "roadcount": q.roadcount.round(1)}).sort_values(["camera", "time"]).to_csv(
+        OUT / "camera_counts.csv", index=False)
+    a, e = out["new camera"], out["counted by eye"]
+    pd.DataFrame([dict(train_pictures=info["train_pictures"], train_cameras=info["train_cameras"], pictures=a["pictures"], cameras=a["cameras"],
+                       error=a["error"], error_low=a["error_range"][0], error_high=a["error_range"][1], error_guess=a["error_of_average_guess"],
+                       mean_count=a["mean_count"], eye_pictures=e["pictures"], eye_error=e["error"], eye_detector_error=e["detector_error"],
+                       eye_guess=e["error_of_average_guess"])]).to_csv(OUT / "camera_summary.csv", index=False)
 
 
 if __name__ == "__main__":
