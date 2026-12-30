@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GA 400 traffic in Alpharetta</title>
+<!-- Runs the dashboard without any service. From the repo folder: python -m http.server 8400 --bind 127.0.0.1, then open http://localhost:8400/dashboard/local.html -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{--color-fg:#1c1b19;--color-fg-muted:#6b6862;--color-bg:#faf9f6;--color-panel:#fff;--color-border-line:#e3e0d8;--font-anthropic-sans:system-ui,sans-serif;--font-anthropic-serif:Georgia,serif;
+--cds-font-size-caption:12.5px;--cds-font-size-body:15px;--cds-font-size-heading:19px;--cds-font-size-title:30px;--cds-font-weight-medium:600;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:18px;--cds-gap-xl:32px;--cds-pad-sm:8px;--cds-pad-lg:18px;--cds-radius:10px;
+--cds-chart-muted:#a9a59b;--cds-chart-grid:#e9e6df;--cds-chart-reference:#8d897f;--cds-text-secondary:#6b6862;--cds-surface-popover:#fff;--cds-border:#d8d4ca;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12)}
+body{margin:0;background:var(--color-bg);font:15px system-ui,sans-serif}#dash-root{max-width:1120px;margin:0 auto;padding:28px 20px}
+</style></head><body><div id="dash-root"></div>
+<script type="module">
+const FILES={summary:'summary',profile:'morning_profile',weekday:'jam_by_weekday',forecast:'forecast_2h',horizon:'error_by_horizon',sources:'source_value',retraining:'retraining',concerts:'concert_effect'};
+const store={},draws={};
+window.dash={colors:['#2a6fdb','#d9622b'],data:(id)=>store[id]??{status:'loading',data:[]},
+  draw:(k,fn)=>{if(fn)draws[k]=fn;document.querySelectorAll(`[data-draw="${k}"]`).forEach((e)=>draws[k](e));}};
+for(const [id,f] of Object.entries(FILES)) store[id]={status:'ok',data:await d3.csv(`../powerbi/data/${f}.csv`)};
+const root=document.getElementById('dash-root'); root.innerHTML=await (await fetch('index.html')).text();
+root.querySelectorAll('script').forEach((o)=>{const s=document.createElement('script');s.textContent=`{${o.textContent}}`;o.replaceWith(s);});
+addEventListener('resize',()=>Object.keys(draws).forEach((k)=>dash.draw(k)));
+</script></body></html>

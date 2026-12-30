@@ -1,0 +1,2 @@
+jam_days,workdays,fridays,friday_jams,vehicles_per_day,error_2h,error_2h_simple,gain_1h_pct,gain_2h_pct,gain_3h_pct,gain_2h_low,gain_2h_high,jam_correct,jam_tested,jam_rule_correct,trained_once_error,retrained_error,usual_error,show_extra_11pm,show_extra_11pm_pct,show_low,show_high,shows
+181,250,51,0,155100,158,193,9.6,18.1,14.5,14.1,21.5,177,189,175,187.4,158.3,196.8,331,34,226,375,32

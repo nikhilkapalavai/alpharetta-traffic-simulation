@@ -13,3 +13,4 @@ data/teacher_labels.csv
 data/vision_predictions.csv
 data/camera_log.csv
 data/events_log.jsonl
+dashboard/_page.json

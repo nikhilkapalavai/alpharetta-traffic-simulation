@@ -1,0 +1,261 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.ga{display:grid;gap:var(--cds-gap-xl);color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+.ga h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.ga h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.ga h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
+.ga p{margin:0;max-width:68ch;line-height:1.5}
+.ga .ga-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.ga-head,.ga-sec{display:grid;gap:var(--cds-gap-md)}
+.ga-row{display:grid;gap:var(--cds-gap-lg);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.ga-tiles{display:grid;gap:var(--cds-gap-lg);grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.ga-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:grid;gap:var(--cds-gap-sm);align-content:start;min-width:0}
+.ga-big{font-family:var(--font-anthropic-serif);font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ga-plot{position:relative;min-height:240px;min-width:0}
+.ga-plot svg{display:block;width:100%;overflow:visible}
+.ga-plot text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.ga-plot .ga-strong{fill:var(--color-fg)}
+.ga-plot .domain{display:none}
+.ga-plot .tick line{stroke:var(--cds-chart-grid)}
+.ga-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm);font-size:var(--cds-font-size-caption);white-space:nowrap;line-height:1.5;z-index:2}
+.ga-key{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ga-key span{display:inline-flex;align-items:center;gap:6px}
+.ga-key i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.ga-c0{background:var(--ga-c0)}.ga-c1{background:var(--ga-c1)}.ga-cm{background:var(--cds-chart-muted)}
+.ga-ctl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center;font-size:var(--cds-font-size-caption)}
+.ga-ctl label{display:inline-flex;gap:8px;align-items:center}
+.ga-ctl input{font:inherit;color:inherit;background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:4px 8px}
+.ga details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ga summary{cursor:pointer;color:var(--color-fg)}
+.ga li{margin:6px 0;max-width:80ch;line-height:1.5}
+</style>
+<div class="ga" id="ga400">
+  <header class="ga-head" id="top">
+    <h1>GA 400 traffic in Alpharetta</h1>
+    <p>In 2025 the southbound morning commute jammed on <b data-draw="s-jam_days" data-source="summary" data-field="jam_days">—</b> of <b data-draw="s-workdays" data-source="summary" data-field="workdays">—</b> workdays, but on <b data-draw="s-friday_jams" data-source="summary" data-field="friday_jams">—</b> of <b data-draw="s-fridays" data-source="summary" data-field="fridays">—</b> Fridays.</p>
+    <p class="ga-note">Real hourly counts from the permanent counter just north of Mansell Road, both directions, January to December 2025. About <span data-draw="s-vehicles_per_day" data-source="summary" data-field="vehicles_per_day">—</span> vehicles pass it each day.</p>
+  </header>
+
+  <section class="ga-tiles" id="headlines">
+    <div class="ga-card" id="tile-error" data-embeddable><h3>Forecast error, 2 hours ahead</h3><div class="ga-big" data-draw="s-error_2h" data-source="summary" data-field="error_2h">—</div><p class="ga-note">vehicles an hour, on days the model never saw (April to December)</p></div>
+    <div class="ga-card" id="tile-gain" data-embeddable><h3>Better than the best simple method</h3><div class="ga-big"><span data-draw="s-gain_2h_pct" data-source="summary" data-field="gain_2h_pct">—</span>%</div><p class="ga-note">lower error; likely range <span data-draw="s-gain_2h_low" data-source="summary" data-field="gain_2h_low">—</span>% to <span data-draw="s-gain_2h_high" data-source="summary" data-field="gain_2h_high">—</span>%</p></div>
+    <div class="ga-card" id="tile-jam" data-embeddable><h3>Jams called the night before</h3><div class="ga-big"><span data-draw="s-jam_correct" data-source="summary" data-field="jam_correct">—</span> of <span data-draw="s-jam_tested" data-source="summary" data-field="jam_tested">—</span></div><p class="ga-note">mornings right. Saying “every day but Friday” gets <span data-draw="s-jam_rule_correct" data-source="summary" data-field="jam_rule_correct">—</span>, so the gain is small</p></div>
+  </section>
+
+  <section class="ga-sec" id="jams">
+    <h2>The morning jam</h2>
+    <div class="ga-row">
+      <div class="ga-card" id="card-profile" data-embeddable>
+        <h3>When the road jams, it carries fewer vehicles just as demand peaks</h3>
+        <p class="ga-note">Average southbound vehicles an hour on workdays</p>
+        <div class="ga-key"><span><i class="ga-c0"></i>Jammed mornings</span><span><i class="ga-c1"></i>Clear mornings</span></div>
+        <div class="ga-plot dash-skeleton" data-draw="profile" data-source="profile"></div>
+      </div>
+      <div class="ga-card" id="card-weekday" data-embeddable>
+        <h3>Monday to Thursday jams almost every week; Friday does not</h3>
+        <p class="ga-note">Share of workday mornings that jammed</p>
+        <div class="ga-plot dash-skeleton" data-draw="weekday" data-source="weekday"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ga-sec" id="forecast">
+    <h2>The hourly forecast</h2>
+    <div class="ga-card" id="card-day" data-embeddable>
+      <h3>Pick a day and compare the forecast with what happened</h3>
+      <p class="ga-note">Each point was forecast two hours earlier, by a model trained only on earlier months</p>
+      <div class="ga-ctl">
+        <label>Day <input type="date" class="ga-date" min="2025-04-01" max="2025-12-31" value="2025-09-16"></label>
+        <label>Direction <select class="dash-select ga-dir"><option>Southbound</option><option>Northbound</option></select></label>
+      </div>
+      <div class="ga-key"><span><i class="ga-c0"></i>Forecast</span><span><i class="ga-c1"></i>Actual</span><span><i class="ga-cm"></i>Usual for that weekday and hour</span></div>
+      <div class="ga-plot dash-skeleton" data-draw="day" data-source="forecast"></div>
+    </div>
+    <div class="ga-card" id="card-horizon" data-embeddable>
+      <h3>The model beats every simple method, most clearly 2 hours ahead</h3>
+      <p class="ga-note">Average error in vehicles an hour; shorter is better</p>
+      <div class="ga-plot dash-skeleton" data-draw="horizon" data-source="horizon"></div>
+    </div>
+  </section>
+
+  <section class="ga-sec" id="lessons">
+    <h2>What the tests showed</h2>
+    <div class="ga-row">
+      <div class="ga-card" id="card-sources" data-embeddable>
+        <h3>Recent counts do the work; weather forecasts did not help</h3>
+        <p class="ga-note">How much the error grows when a source is removed, with its likely range. Below zero means the model did better without it</p>
+        <div class="ga-plot dash-skeleton" data-draw="sources" data-source="sources"></div>
+      </div>
+      <div class="ga-card" id="card-stale" data-embeddable>
+        <h3>A model trained once goes stale by autumn</h3>
+        <p class="ga-note">Average error by month in 2025, two hours ahead</p>
+        <div class="ga-key"><span><i class="ga-c0"></i>Retrained monthly</span><span><i class="ga-c1"></i>Trained once, in April</span><span><i class="ga-cm"></i>Usual count, no model</span></div>
+        <div class="ga-plot dash-skeleton" data-draw="stale" data-source="retraining"></div>
+      </div>
+      <div class="ga-card" id="card-concert" data-embeddable>
+        <h3>Concerts show up late at night, when the show lets out</h3>
+        <p class="ga-note">Extra southbound vehicles an hour on <span data-draw="s-shows" data-source="summary" data-field="shows">—</span> show nights at Ameris Bank Amphitheatre, against nearby weeks. Lines show the likely range</p>
+        <div class="ga-plot dash-skeleton" data-draw="concert" data-source="concerts"></div>
+      </div>
+    </div>
+  </section>
+
+  <details id="notes"><summary>How to read this, and what it cannot tell you</summary>
+    <ul>
+      <li><b>Jam:</b> a workday morning when the lowest hourly flow from 7 to 10 a.m. falls under 85% of the 6 a.m. flow and then recovers. It is read from counts, because no public speed data exists here.</li>
+      <li><b>Best simple method:</b> the usual count for that weekday and hour, scaled by how busy the road is now. At 3 hours ahead it is the unscaled usual count. A fourth method, no change from now, is far worse and left off the chart.</li>
+      <li><b>Trained once or retrained:</b> retraining also adds data. A control refreshed monthly on the same amount of data recovered about 60% of the gain, so most of it comes from staying current.</li>
+      <li><b>Likely range:</b> 95% range from resampling whole days.</li>
+      <li><b>Not live:</b> the public counts end in December 2025. This tests how well the method works; it does not forecast today.</li>
+      <li><b>Not covered:</b> crashes and the 2026 lane closure, which the public data does not include.</li>
+      <li><b>Sources:</b> US DOT Travel Monitoring Analysis System, Open-Meteo day-ahead forecasts, Fulton County Schools calendars, Songkick venue history.</li>
+    </ul>
+  </details>
+</div>
+<script>
+const C = () => [dash.colors[0], dash.colors[1]];
+document.querySelectorAll('.ga').forEach((e) => { e.style.setProperty('--ga-c0', C()[0]); e.style.setProperty('--ga-c1', C()[1]); });
+const fmt = d3.format(','), n = (v) => (v === null || v === '' || v === undefined ? NaN : +v);
+const hr = (h) => (h % 24 === 0 ? '12 a.m.' : h === 12 ? 'noon' : h < 12 ? `${h} a.m.` : `${h - 12} p.m.`);
+
+['jam_days','workdays','friday_jams','fridays','vehicles_per_day','error_2h','gain_2h_pct','gain_2h_low','gain_2h_high','jam_correct','jam_tested','jam_rule_correct','shows'].forEach((k) =>
+  dash.draw('s-' + k, (el) => {
+    const s = dash.data('summary');
+    el.textContent = s.status === 'ok' && s.data.length ? (k === 'vehicles_per_day' ? fmt(n(s.data[0][k])) : s.data[0][k]) : '—';
+  }));
+
+// Shared frame: clears the box, says if the data failed, hands back an svg sized to the box.
+function frame(el, id, height, label) {
+  const s = dash.data(id);
+  if (s.status !== 'loading') el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  if (s.status !== 'ok') { if (s.status === 'error') el.append('This chart could not load.'); return null; }
+  const w = Math.max(240, el.clientWidth);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${height}`).attr('height', height).attr('role', 'img').attr('aria-label', label);
+  const tip = d3.select(el).append('div').attr('class', 'ga-tip').style('display', 'none');
+  const show = (x, y, lines) => {
+    tip.style('display', 'block').selectAll('div').data(lines).join('div').text((d) => d);
+    const t = tip.node();
+    tip.style('left', Math.max(0, Math.min(w - t.offsetWidth, x + 12)) + 'px').style('top', Math.max(0, Math.min(height - t.offsetHeight, y - 12)) + 'px');
+  };
+  return { rows: s.data, svg, w, h: height, show, hide: () => tip.style('display', 'none') };
+}
+
+function lines(f, o) {
+  const m = { t: 10, r: 14, b: 26, l: 46 };
+  const x = (o.band ? d3.scalePoint().domain(o.xs) : d3.scaleLinear().domain(d3.extent(o.xs))).range([m.l, f.w - m.r]);
+  const all = o.series.flatMap((s) => s.v).filter((v) => !isNaN(v));
+  const y = d3.scaleLinear().domain([0, d3.max(all)]).nice(5).range([f.h - m.b, m.t]);
+  f.svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(f.w - m.l - m.r)).tickFormat(fmt));
+  const every = Math.ceil(o.xs.length / Math.max(3, Math.floor((f.w - m.l) / 62)));
+  f.svg.append('g').selectAll('text').data(o.xs.filter((_, i) => i % every === 0)).join('text').attr('x', (d) => x(d)).attr('y', f.h - 6).attr('text-anchor', 'middle').text(o.xf);
+  o.series.forEach((s) => f.svg.append('path').attr('fill', 'none').style('stroke', s.c).attr('stroke-width', s.thin ? 1.5 : 2.25)
+    .attr('stroke-dasharray', s.dash || null).attr('d', d3.line().defined((d) => !isNaN(d)).x((_, i) => x(o.xs[i])).y((d) => y(d))(s.v)));
+  const rule = f.svg.append('line').attr('y1', m.t).attr('y2', f.h - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+  f.svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', f.w - m.l - m.r).attr('height', f.h).attr('fill', 'transparent')
+    .on('pointermove', (e) => {
+      const [px, py] = d3.pointer(e, f.svg.node());
+      const i = d3.leastIndex(o.xs, (d) => Math.abs(x(d) - px));
+      rule.style('display', null).attr('x1', x(o.xs[i])).attr('x2', x(o.xs[i]));
+      f.show(x(o.xs[i]), py, [o.xt ? o.xt(o.xs[i]) : o.xf(o.xs[i]), ...o.series.map((s) => `${s.n}: ${isNaN(s.v[i]) ? '—' : fmt(Math.round(s.v[i]))}`)]);
+    }).on('pointerleave', () => { rule.style('display', 'none'); f.hide(); });
+}
+
+dash.draw('profile', (el) => {
+  const f = frame(el, 'profile', 260, 'Southbound vehicles an hour from 4 a.m. to noon on jammed and clear mornings');
+  if (!f) return;
+  lines(f, { xs: f.rows.map((r) => n(r.hour)), xf: hr, series: [
+    { n: 'Jammed', c: C()[0], v: f.rows.map((r) => n(r.jammed_mornings)) }, { n: 'Clear', c: C()[1], v: f.rows.map((r) => n(r.clear_mornings)) }] });
+});
+
+dash.draw('weekday', (el) => {
+  const f = frame(el, 'weekday', 260, 'Share of mornings jammed by weekday');
+  if (!f) return;
+  const m = { l: 86, r: 84 }, y = d3.scaleBand().domain(f.rows.map((r) => r.weekday)).range([4, f.h - 4]).padding(0.35);
+  const x = d3.scaleLinear().domain([0, 100]).range([m.l, f.w - m.r]);
+  const g = f.svg.selectAll('g').data(f.rows).join('g');
+  g.append('rect').attr('x', m.l).attr('y', (r) => y(r.weekday)).attr('width', x(100) - m.l).attr('height', y.bandwidth()).style('fill', 'var(--cds-chart-grid)').attr('opacity', 0.5);
+  g.append('rect').attr('x', m.l).attr('y', (r) => y(r.weekday)).attr('width', (r) => x(n(r.jam_share_pct)) - m.l).attr('height', y.bandwidth()).style('fill', C()[0]);
+  g.append('text').attr('x', m.l - 8).attr('y', (r) => y(r.weekday) + y.bandwidth() / 2 + 4).attr('text-anchor', 'end').text((r) => r.weekday);
+  g.append('text').attr('class', 'ga-strong').attr('x', x(100) + 8).attr('y', (r) => y(r.weekday) + y.bandwidth() / 2 + 4).text((r) => `${r.jam_days} of ${r.workdays}`);
+  g.on('pointermove', (e, r) => { const p = d3.pointer(e, f.svg.node()); f.show(p[0], p[1], [r.weekday, `${r.jam_share_pct}% of mornings jammed`]); }).on('pointerleave', f.hide);
+});
+
+dash.draw('day', (el) => {
+  const f = frame(el, 'forecast', 300, 'Forecast, actual and usual vehicles by hour for the chosen day');
+  if (!f) return;
+  let day = '2025-09-16', dir = 'Southbound';
+  document.querySelectorAll('.ga-date').forEach((i) => { day = i.value || day; });
+  document.querySelectorAll('.ga-dir').forEach((i) => { dir = i.value; });
+  const r = f.rows.filter((d) => d.date === day && d.direction === dir).sort((a, b) => n(a.hour) - n(b.hour));
+  if (!r.length) { el.replaceChildren('No forecasts for that day. Choose one from April to December 2025.'); return; }
+  lines(f, { xs: r.map((d) => n(d.hour)), xf: hr, series: [
+    { n: 'Usual', c: 'var(--cds-chart-muted)', thin: true, dash: '4 3', v: r.map((d) => n(d.usual)) },
+    { n: 'Actual', c: C()[1], v: r.map((d) => n(d.actual)) }, { n: 'Forecast', c: C()[0], v: r.map((d) => n(d.forecast)) }] });
+});
+document.querySelectorAll('.ga-date, .ga-dir').forEach((i) => i.addEventListener('change', () => dash.draw('day')));
+
+dash.draw('horizon', (el) => {
+  const keep = ['This model', 'Usual count, scaled to now', 'Usual count for the hour', 'Same hour last week'];
+  const f = frame(el, 'horizon', 330, 'Average error of the model and three simple methods, 1 to 3 hours ahead');
+  if (!f) return;
+  const rows = f.rows.filter((r) => keep.includes(r.method)).sort((a, b) => n(a.hours_ahead) - n(b.hours_ahead) || keep.indexOf(a.method) - keep.indexOf(b.method));
+  const narrow = f.w < 460, m = { l: narrow ? 150 : 190, r: 44 }, x = d3.scaleLinear().domain([0, d3.max(rows, (r) => n(r.avg_error))]).range([m.l, f.w - m.r]);
+  let y = 0;
+  d3.groups(rows, (r) => r.hours_ahead).forEach(([h, g]) => {
+    f.svg.append('text').attr('class', 'ga-strong').attr('x', 0).attr('y', y + 14).text(`${h} hour${h === '1' || h === 1 ? '' : 's'} ahead`);
+    y += 22;
+    g.forEach((r) => {
+      const me = r.method === 'This model', yy = y;
+      const b = f.svg.append('g').on('pointermove', (e) => { const p = d3.pointer(e, f.svg.node()); f.show(p[0], p[1], [r.method, `${fmt(Math.round(n(r.avg_error)))} vehicles an hour (${r.error_pct}%)`]); }).on('pointerleave', f.hide);
+      b.append('rect').attr('x', 0).attr('y', yy).attr('width', f.w).attr('height', 20).attr('fill', 'transparent');
+      b.append('text').attr('x', m.l - 8).attr('y', yy + 14).attr('text-anchor', 'end').text(narrow ? r.method.replace('Usual count, scaled to now', 'Usual, scaled').replace('Usual count for the hour', 'Usual count') : r.method);
+      b.append('rect').attr('x', m.l).attr('y', yy + 3).attr('width', x(n(r.avg_error)) - m.l).attr('height', 14).style('fill', me ? C()[0] : 'var(--cds-chart-muted)');
+      b.append('text').attr('class', me ? 'ga-strong' : null).attr('x', x(n(r.avg_error)) + 6).attr('y', yy + 14).text(fmt(Math.round(n(r.avg_error))));
+      y += 20;
+    });
+    y += 6;
+  });
+});
+
+dash.draw('sources', (el) => {
+  const f = frame(el, 'sources', 260, 'Growth in error when each data source is removed');
+  if (!f) return;
+  const m = { l: 122, r: 50, b: 26 }, y = d3.scaleBand().domain(f.rows.map((r) => r.source)).range([0, f.h - m.b]).padding(0.45);
+  const x = d3.scaleLinear().domain([Math.min(0, d3.min(f.rows, (r) => n(r.low))), d3.max(f.rows, (r) => n(r.high))]).nice(4).range([m.l, f.w - m.r]);
+  f.svg.append('g').selectAll('text').data(x.ticks(f.w < 380 ? 3 : 5)).join('text').attr('x', (d) => x(d)).attr('y', f.h - 6).attr('text-anchor', 'middle').text((d) => `${d}%`);
+  f.svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', f.h - m.b).style('stroke', 'var(--cds-chart-reference)');
+  const g = f.svg.selectAll('g.r').data(f.rows).join('g').attr('class', 'r'), mid = (r) => y(r.source) + y.bandwidth() / 2;
+  g.append('rect').attr('x', (r) => Math.min(x(0), x(n(r.error_increase_pct)))).attr('width', (r) => Math.abs(x(n(r.error_increase_pct)) - x(0))).attr('y', (r) => y(r.source)).attr('height', y.bandwidth()).style('fill', C()[0]).attr('opacity', 0.85);
+  g.append('line').attr('x1', (r) => x(n(r.low))).attr('x2', (r) => x(n(r.high))).attr('y1', mid).attr('y2', mid).style('stroke', 'var(--color-fg)').attr('stroke-width', 1.5);
+  g.append('text').attr('x', m.l - 10).attr('y', (r) => mid(r) + 4).attr('text-anchor', 'end').text((r) => r.source);
+  g.append('text').attr('class', 'ga-strong').attr('x', (r) => x(Math.max(0, n(r.high))) + 6).attr('y', (r) => mid(r) + 4).text((r) => d3.format('+.1f')(n(r.error_increase_pct)));
+  g.on('pointermove', (e, r) => { const p = d3.pointer(e, f.svg.node()); f.show(p[0], p[1], [r.source, `Error ${d3.format('+.1f')(n(r.error_increase_pct))}% without it`, `Likely range ${d3.format('+.1f')(n(r.low))}% to ${d3.format('+.1f')(n(r.high))}%`]); }).on('pointerleave', f.hide);
+});
+
+dash.draw('stale', (el) => {
+  const f = frame(el, 'retraining', 260, 'Monthly error of a model trained once and a model retrained every month');
+  if (!f) return;
+  const mon = d3.utcFormat('%b');
+  lines(f, { band: true, xs: f.rows.map((r) => r.month), xf: (d) => mon(new Date(d + '-01')), series: [
+    { n: 'Usual count', c: 'var(--cds-chart-muted)', thin: true, dash: '4 3', v: f.rows.map((r) => n(r.usual_count)) },
+    { n: 'Trained once', c: C()[1], v: f.rows.map((r) => n(r.trained_once)) }, { n: 'Retrained monthly', c: C()[0], v: f.rows.map((r) => n(r.retrained_monthly)) }] });
+});
+
+dash.draw('concert', (el) => {
+  const f = frame(el, 'concerts', 260, 'Extra southbound vehicles by hour on concert nights');
+  if (!f) return;
+  const rows = f.rows.filter((r) => r.direction === 'Southbound').sort((a, b) => n(a.hour) - n(b.hour));
+  const m = { t: 20, r: 10, b: 26, l: 40 }, x = d3.scaleBand().domain(rows.map((r) => r.hour)).range([m.l, f.w - m.r]).padding(0.35);
+  const y = d3.scaleLinear().domain([d3.min(rows, (r) => n(r.low)), d3.max(rows, (r) => n(r.high))]).nice(5).range([f.h - m.b, m.t]);
+  f.svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(f.w - m.l - m.r)).tickFormat(fmt));
+  const g = f.svg.selectAll('g.r').data(rows).join('g').attr('class', 'r'), cx = (r) => x(r.hour) + x.bandwidth() / 2;
+  g.append('rect').attr('x', (r) => x(r.hour)).attr('width', x.bandwidth()).attr('y', (r) => Math.min(y(0), y(n(r.median_extra)))).attr('height', (r) => Math.abs(y(0) - y(n(r.median_extra)))).style('fill', C()[0]).attr('opacity', 0.85);
+  g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', (r) => y(n(r.low))).attr('y2', (r) => y(n(r.high))).style('stroke', 'var(--color-fg)').attr('stroke-width', 1.5);
+  const step = f.w < 380 ? 2 : 1;
+  g.append('text').attr('x', cx).attr('y', f.h - 6).attr('text-anchor', 'middle').text((r, i) => (i % step === 0 ? hr(n(r.hour)) : ''));
+  g.append('rect').attr('x', (r) => x(r.hour)).attr('width', x.bandwidth()).attr('y', 0).attr('height', f.h).attr('fill', 'transparent')
+    .on('pointermove', (e, r) => { const p = d3.pointer(e, f.svg.node()); f.show(p[0], p[1], [hr(n(r.hour)), `${d3.format('+,')(Math.round(n(r.median_extra)))} vehicles (${d3.format('+.0f')(n(r.pct))}%)`, `Likely range ${d3.format('+,')(Math.round(n(r.low)))} to ${d3.format('+,')(Math.round(n(r.high)))}`]); }).on('pointerleave', f.hide);
+});
+</script>
