@@ -1,4 +1,4 @@
-# GA 400 traffic forecast, Alpharetta
+# Alpharetta Traffic Simulation
 
 Forecasts traffic on GA 400 in Alpharetta, Georgia, up to three hours ahead, and predicts which mornings will jam.
 Built on a full year of real hourly counts, tested only on months the model had not seen.
