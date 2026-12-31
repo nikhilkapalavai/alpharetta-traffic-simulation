@@ -1,0 +1,47 @@
+{
+  "train_pictures": 555,
+  "train_cameras": 42,
+  "parameters": 217461,
+  "train_seconds": 1863,
+  "ms_per_picture": 18,
+  "new camera": {
+    "pictures": 247,
+    "cameras": 15,
+    "mean_count": 10.27,
+    "error": 2.41,
+    "error_range": [
+      1.75,
+      3.24
+    ],
+    "bias": -0.77,
+    "error_of_average_guess": 5.68,
+    "correlation": 0.869
+  },
+  "new time": {
+    "pictures": 137,
+    "cameras": 41,
+    "mean_count": 11.64,
+    "error": 2.26,
+    "error_range": [
+      1.85,
+      2.67
+    ],
+    "bias": -1.55,
+    "error_of_average_guess": 3.32,
+    "correlation": 0.935
+  },
+  "counted by eye": {
+    "pictures": 20,
+    "cameras": 15,
+    "mean_count": 13.35,
+    "error": 6.12,
+    "error_range": [
+      3.42,
+      9.48
+    ],
+    "bias": -5.79,
+    "error_of_average_guess": 6.78,
+    "correlation": 0.757,
+    "detector_error": 4.7
+  }
+}

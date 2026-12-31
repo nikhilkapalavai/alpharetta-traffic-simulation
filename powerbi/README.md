@@ -1,6 +1,6 @@
 # Power BI
 
-`data/` holds nine small tables, ready to load. The report file itself (`.pbix`) is not included yet:
+`data/` holds twelve small tables, ready to load. The report file itself (`.pbix`) is not included yet:
 it has to be built in Power BI Desktop, which takes about 20 minutes with these steps.
 
 1. **Get data > Folder**, choose `powerbi/data`, and load each CSV as its own table.
@@ -11,6 +11,7 @@ it has to be built in Power BI Desktop, which takes about 20 minutes with these 
    - Line chart: `forecast_2h[hour]` by `actual`, `forecast`, `usual`, with slicers for `date` and `direction`.
    - Line chart: `morning_profile` by hour, jammed against clear.
    - Bar charts: `jam_by_weekday[jam_share_pct]` and `source_value[error_increase_pct]`.
+   - Optional scatter: `camera_counts[detector]` against `camera_counts[roadcount]`, with `camera` as the detail.
 
 ```dax
 Forecast error = AVERAGEX ( forecast_2h, ABS ( forecast_2h[forecast] - forecast_2h[actual] ) )

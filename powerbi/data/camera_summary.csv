@@ -1,0 +1,2 @@
+train_pictures,train_cameras,pictures,cameras,error,error_low,error_high,error_guess,mean_count,eye_pictures,eye_error,eye_detector_error,eye_guess
+555,42,247,15,2.41,1.75,3.24,5.68,10.27,20,6.12,4.7,6.78
