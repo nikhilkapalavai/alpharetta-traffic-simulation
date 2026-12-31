@@ -1,0 +1,44 @@
+/// Average error of the model and four simple methods, 1 to 3 hours ahead.
+table Methods
+	lineageTag: 50aa35ce-c0da-5409-9baf-ba1e7192448b
+
+	/// Average miss two hours ahead, vehicles an hour
+	measure 'Error 2 hours ahead' = CALCULATE ( SUM ( Methods[Average error] ), Methods[Hours ahead] = 2 )
+		formatString: #,##0
+		lineageTag: 6ed782ec-ee96-5b7f-94fb-cb362b25face
+
+	column 'Hours ahead'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5cb3da52-6fe7-5681-b7d6-83ceb14ce658
+		summarizeBy: none
+		sourceColumn: hours_ahead
+
+	column Method
+		dataType: string
+		lineageTag: 869006f2-9be3-5750-b714-20d5f66ef9f5
+		summarizeBy: none
+		sourceColumn: method
+
+	column 'Average error'
+		dataType: double
+		lineageTag: e614d6fc-d4f7-5f95-97a7-bceb5bf3ddac
+		summarizeBy: none
+		sourceColumn: avg_error
+
+	column 'Error percent'
+		dataType: double
+		lineageTag: 6c389cbc-14e1-51b3-a347-ffbbd65e474f
+		summarizeBy: none
+		sourceColumn: error_pct
+
+	partition Methods = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "error_by_horizon.csv"), [Delimiter = ",", Encoding = 65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"hours_ahead", "method", "avg_error", "error_pct"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"hours_ahead", Int64.Type}, {"method", type text}, {"avg_error", type number}, {"error_pct", type number}}, "en-US")
+				in
+				    Typed

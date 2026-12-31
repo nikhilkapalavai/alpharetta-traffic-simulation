@@ -1,0 +1,86 @@
+/// One row per workday: did the southbound commute jam between 7 and 10 a.m.?
+table Mornings
+	lineageTag: 48a79212-1089-5359-af8d-b173c19b6d51
+
+	/// Workdays when the morning commute jammed
+	measure 'Jam days' = SUM ( Mornings[Jammed] )
+		formatString: #,##0
+		lineageTag: 190f7269-f518-5aed-b0d2-1ceb04c359c9
+
+	/// Workdays with counts
+	measure Workdays = COUNTROWS ( Mornings )
+		formatString: #,##0
+		lineageTag: 4e56536e-27e8-52f5-964a-6d20d76bcceb
+
+	/// Share of workdays that jammed
+	measure 'Jam share' = DIVIDE ( [Jam days], [Workdays] )
+		formatString: 0%
+		lineageTag: d84ec2a9-65a9-5865-98b2-967521b83b84
+
+	/// Fridays when the morning commute jammed
+	measure 'Friday jams' = CALCULATE ( [Jam days], 'Calendar'[Weekday] = "Friday" ) + 0
+		formatString: #,##0
+		lineageTag: 3caff5e2-bf28-59ec-99e4-f24aa3b1b33e
+
+	column Date
+		dataType: dateTime
+		formatString: ddd, mmm d
+		lineageTag: 36a29aad-04ce-5ae9-8da3-86df4c120f29
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Flow at 6 am'
+		dataType: double
+		lineageTag: bfdb2935-0f64-56cd-83fc-fb3346cd8dbd
+		summarizeBy: none
+		sourceColumn: flow_6am
+
+	column 'Lowest flow 7 to 10'
+		dataType: double
+		lineageTag: 34935c65-06c7-576d-8dce-06d05190bb94
+		summarizeBy: none
+		sourceColumn: low_7_10
+
+	column Ratio
+		dataType: double
+		lineageTag: 4bec63fd-5d54-56aa-9e2d-c61fc5d2168c
+		summarizeBy: none
+		sourceColumn: ratio
+
+	column Jammed
+		dataType: int64
+		formatString: 0
+		lineageTag: bfb75506-b47e-50f3-91a1-e3ecee613568
+		summarizeBy: none
+		sourceColumn: jam
+
+	column 'Vehicles lost'
+		dataType: double
+		lineageTag: 33c1852c-11f5-59a4-89b3-57be6d9ca5bf
+		summarizeBy: none
+		sourceColumn: vehicles_lost
+
+	column 'Chance night before'
+		dataType: double
+		lineageTag: 11c7a443-c7d8-5a81-98ca-59218cb7cbd9
+		summarizeBy: none
+		sourceColumn: p_night_before
+
+	column 'Chance at 5 am'
+		dataType: double
+		lineageTag: 45b331a3-fed3-505b-b763-e2ca4fda5cf5
+		summarizeBy: none
+		sourceColumn: p_5am
+
+	partition Mornings = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "jam_days.csv"), [Delimiter = ",", Encoding = 65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"date", "flow_6am", "low_7_10", "ratio", "jam", "vehicles_lost", "p_night_before", "p_5am"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"date", type date}, {"flow_6am", type number}, {"low_7_10", type number}, {"ratio", type number}, {"jam", Int64.Type}, {"vehicles_lost", type number}, {"p_night_before", type number}, {"p_5am", type number}}, "en-US")
+				in
+				    Typed

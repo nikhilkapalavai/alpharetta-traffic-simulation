@@ -1,0 +1,5 @@
+/// The folder that holds the CSV files. It must end with a backslash.
+expression DataFolder = "C:\ga400\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: b5ffbecf-93b9-517a-8ef2-ef30b5fec08d
+
+	annotation PBI_ResultType = Text

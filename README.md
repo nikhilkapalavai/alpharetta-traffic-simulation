@@ -78,6 +78,7 @@ python -m ga400.drift             # retraining test
 python -m ga400.concerts
 python -m ga400.checks
 python -m ga400.export            # tables for Power BI and the dashboard
+python -m ga400.powerbi           # writes the Power BI report (replaces edits made by hand)
 python -m ga400.figures           # README charts
 
 # camera model: collect pictures, label them with the detector, then train
@@ -89,6 +90,8 @@ python -m ga400.vision            # 20 to 60 minutes, depending on how many pict
 On Windows, clone to a short path such as `C:\ga400`; long paths stop some packages from loading.
 The processed data is in the repo. To rebuild it, download the US DOT file and run `python -m ga400.tmas <path to .gdb>`,
 then `ga400.hourly` and `ga400.weather --start 2025-01-01 --end 2025-12-31`.
+
+To see the Power BI report, open `powerbi/ga400.pbip` in Power BI Desktop ([steps](powerbi/README.md)).
 
 To see the dashboard, run `python -m http.server 8400 --bind 127.0.0.1` in the repo folder and open
 <http://localhost:8400/dashboard/local.html>.

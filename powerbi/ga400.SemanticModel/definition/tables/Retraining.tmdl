@@ -1,0 +1,64 @@
+/// Average error each month, by how often the model was retrained.
+table Retraining
+	lineageTag: 296d732e-3ab0-58ce-820a-297fa219cb54
+
+	/// Average miss if the model is never retrained
+	measure 'Trained once' = AVERAGE ( Retraining[Once] )
+		formatString: #,##0
+		lineageTag: 77d853c5-40fb-5121-9b78-5e5ab1c7049c
+
+	/// Average miss if retrained every month
+	measure 'Retrained monthly' = AVERAGE ( Retraining[Monthly] )
+		formatString: #,##0
+		lineageTag: fb9d8d19-9e22-5d94-9f49-0f4a2a6290bd
+
+	column 'Month start'
+		dataType: dateTime
+		formatString: ddd, mmm d
+		lineageTag: 7c41a268-8043-5b56-9f32-4f1ea4860208
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Usual
+		dataType: double
+		lineageTag: 999c1c62-c59c-5e8c-bcfa-46be51fb3c3f
+		summarizeBy: none
+		sourceColumn: usual_count
+
+	column Once
+		dataType: double
+		lineageTag: cbcc3ac6-de61-5999-bea9-a16d57202e4c
+		summarizeBy: none
+		sourceColumn: trained_once
+
+	column Monthly
+		dataType: double
+		lineageTag: 568df68f-375d-57d2-9c1a-09bda11d2501
+		summarizeBy: none
+		sourceColumn: retrained_monthly
+
+	column Weekly
+		dataType: double
+		lineageTag: aea86a95-ef62-5a07-bc7f-a8ddd5a14349
+		summarizeBy: none
+		sourceColumn: retrained_weekly
+
+	column 'Same size'
+		dataType: double
+		lineageTag: 90c5daae-bf62-504c-8f65-2f245ec45cce
+		summarizeBy: none
+		sourceColumn: refreshed_same_size
+
+	partition Retraining = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "retraining.csv"), [Delimiter = ",", Encoding = 65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Months = Table.TransformColumns(Headers, {{"month", each _ & "-01", type text}}),
+				    Blanks = Table.ReplaceValue(Months, "", null, Replacer.ReplaceValue, {"month", "usual_count", "trained_once", "retrained_monthly", "retrained_weekly", "refreshed_same_size"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"month", type date}, {"usual_count", type number}, {"trained_once", type number}, {"retrained_monthly", type number}, {"retrained_weekly", type number}, {"refreshed_same_size", type number}}, "en-US")
+				in
+				    Typed

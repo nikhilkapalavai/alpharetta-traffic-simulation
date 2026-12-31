@@ -1,0 +1,63 @@
+/// Extra vehicles on 32 show nights at Ameris Bank Amphitheatre, against nearby weeks.
+table Concerts
+	lineageTag: 329dfc6f-8ee4-59b2-8c46-1798259ea6ae
+
+	/// Median extra vehicles an hour on a show night
+	measure 'Extra vehicles' = SUM ( Concerts[Extra] )
+		formatString: #,##0
+		lineageTag: 43126b9e-e0cc-5fd8-8ca3-1d501fc51fac
+
+	column Direction
+		dataType: string
+		lineageTag: 5d2adccb-0aae-5920-9e23-44c904ab713c
+		summarizeBy: none
+		sourceColumn: direction
+
+	column Hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 61c5d1f1-b531-5bc3-a0d6-b062aa4654a3
+		summarizeBy: none
+		sourceColumn: hour
+
+	column Shows
+		dataType: int64
+		formatString: 0
+		lineageTag: a095d753-b18b-5824-94cc-4162682e004d
+		summarizeBy: none
+		sourceColumn: shows
+
+	column Extra
+		dataType: double
+		lineageTag: a5b82e93-8257-592b-b7f5-d513e5166423
+		summarizeBy: none
+		sourceColumn: median_extra
+
+	column Low
+		dataType: double
+		lineageTag: 8b25d49d-dbf0-5677-a555-a99c351ee09a
+		summarizeBy: none
+		sourceColumn: low
+
+	column High
+		dataType: double
+		lineageTag: c43889ed-dea2-5eaf-b8a7-b1935fd6e74f
+		summarizeBy: none
+		sourceColumn: high
+
+	column Percent
+		dataType: double
+		lineageTag: 053b3dd1-9aa8-5316-9bd1-6b254c0b7df6
+		summarizeBy: none
+		sourceColumn: pct
+
+	partition Concerts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "concert_effect.csv"), [Delimiter = ",", Encoding = 65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"direction", "hour", "shows", "median_extra", "low", "high", "pct"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"direction", type text}, {"hour", Int64.Type}, {"shows", Int64.Type}, {"median_extra", type number}, {"low", type number}, {"high", type number}, {"pct", type number}}, "en-US")
+				in
+				    Typed

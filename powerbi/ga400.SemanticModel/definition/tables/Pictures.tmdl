@@ -1,0 +1,61 @@
+/// One row per picture from cameras the network never trained on.
+table Pictures
+	lineageTag: b2df62d8-ed36-5b7f-b168-de49fb5a7141
+
+	/// Vehicles the large detector found
+	measure 'Detector count' = AVERAGE ( Pictures[Detector] )
+		formatString: 0.0
+		lineageTag: 559edb11-8e76-5247-9520-cefd745b27e3
+
+	/// Vehicles our small network counted
+	measure 'RoadCount count' = AVERAGE ( Pictures[Network] )
+		formatString: 0.0
+		lineageTag: 320dd6ad-b0d3-5323-963c-383a47b562a9
+
+	/// Average difference between the two counts
+	measure 'Gap to detector' = AVERAGEX ( Pictures, ABS ( Pictures[Network] - Pictures[Detector] ) )
+		formatString: 0.0
+		lineageTag: cf3664b1-cdb9-51c1-87ed-96995cdac23c
+
+	column Camera
+		dataType: string
+		lineageTag: 36b98ffe-1185-5ed4-92ef-73d6ab998298
+		summarizeBy: none
+		sourceColumn: camera
+
+	column Time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ba655f6b-fd45-5192-bd58-9484caac54cb
+		summarizeBy: none
+		sourceColumn: time
+
+	column Detector
+		dataType: double
+		lineageTag: cef05c5a-2ab7-50dc-9abe-ede200a9abf0
+		summarizeBy: none
+		sourceColumn: detector
+
+	column Network
+		dataType: double
+		lineageTag: b07aad5d-fe80-5c6a-bf62-1efa690aa004
+		summarizeBy: none
+		sourceColumn: roadcount
+
+	column Picture
+		dataType: string
+		lineageTag: 4023638d-9252-5c41-a3d9-6edb9398845c
+		summarizeBy: none
+		sourceColumn: Picture
+
+	partition Pictures = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "camera_counts.csv"), [Delimiter = ",", Encoding = 65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"camera", "time", "detector", "roadcount"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"camera", type text}, {"time", type datetime}, {"detector", type number}, {"roadcount", type number}}, "en-US"),
+				    Named = Table.AddColumn(Typed, "Picture", each [camera] & ", " & DateTime.ToText([time], "h:mm tt", "en-US"), type text)
+				in
+				    Named

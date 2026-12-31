@@ -1,0 +1,11 @@
+relationship b4b89e58-8d8e-54fe-8e80-590bce81e598
+	fromColumn: Mornings.Date
+	toColumn: Calendar.Date
+
+relationship 9e267427-f098-50be-afaf-a492b6ff98cf
+	fromColumn: Forecasts.Date
+	toColumn: Calendar.Date
+
+relationship 71bbec9b-bc27-5e69-a732-b312aa432490
+	fromColumn: Retraining.'Month start'
+	toColumn: Calendar.Date

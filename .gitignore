@@ -14,3 +14,6 @@ data/vision_predictions.csv
 data/camera_log.csv
 data/events_log.jsonl
 dashboard/_page.json
+# Power BI Desktop files for one computer only
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

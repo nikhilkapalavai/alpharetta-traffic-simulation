@@ -1,0 +1,60 @@
+/// Overall camera results, including the check against 20 pictures counted by eye.
+table 'Camera summary'
+	lineageTag: a448fa6d-5f80-5e0e-84fb-5335c6f2f189
+
+	/// Gap to the detector when always guessing the average
+	measure 'Gap if guessing' = MAX ( 'Camera summary'[Error guessing] )
+		formatString: 0.0
+		lineageTag: b6bf979c-e5d8-5569-b476-3bc611a0f653
+
+	/// RoadCount's average miss on 20 pictures counted by eye
+	measure 'Miss against counts by eye' = MAX ( 'Camera summary'[Eye error] )
+		formatString: 0.0
+		lineageTag: c833a835-8e6c-574c-baba-1d384f44923b
+
+	/// Average miss of always guessing the average on the same 20 pictures
+	measure 'Guessing against counts by eye' = MAX ( 'Camera summary'[Eye guess] )
+		formatString: 0.0
+		lineageTag: 7508a9a4-f9c6-5ba6-9027-65f09ba948de
+
+	column 'Error guessing'
+		dataType: double
+		lineageTag: aaae152e-203a-5f45-a795-d494a431d4d4
+		summarizeBy: none
+		sourceColumn: error_guess
+
+	column 'Eye pictures'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5477bcda-07ec-50ab-a4ee-0ea3fe8a9d88
+		summarizeBy: none
+		sourceColumn: eye_pictures
+
+	column 'Eye error'
+		dataType: double
+		lineageTag: f8ca881e-c2e3-5832-9203-e42243e7f6d8
+		summarizeBy: none
+		sourceColumn: eye_error
+
+	column 'Eye detector error'
+		dataType: double
+		lineageTag: 31d636af-13ea-5086-9722-560902d12867
+		summarizeBy: none
+		sourceColumn: eye_detector_error
+
+	column 'Eye guess'
+		dataType: double
+		lineageTag: d9efce8e-00d7-545b-a014-95fc9742929c
+		summarizeBy: none
+		sourceColumn: eye_guess
+
+	partition 'Camera summary' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "camera_summary.csv"), [Delimiter = ",", Encoding = 65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"error_guess", "eye_pictures", "eye_error", "eye_detector_error", "eye_guess"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"error_guess", type number}, {"eye_pictures", Int64.Type}, {"eye_error", type number}, {"eye_detector_error", type number}, {"eye_guess", type number}}, "en-US")
+				in
+				    Typed

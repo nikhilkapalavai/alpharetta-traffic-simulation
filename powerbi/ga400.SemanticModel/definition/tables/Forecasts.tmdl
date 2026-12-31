@@ -1,0 +1,106 @@
+/// One row per hour and direction: the count, the forecast made two hours earlier, and the usual count.
+table Forecasts
+	lineageTag: f1c4908d-72bb-5be6-845f-e31e4790d146
+
+	/// Average miss of the forecast, vehicles an hour
+	measure 'Forecast error' = AVERAGEX ( Forecasts, ABS ( Forecasts[Forecast] - Forecasts[Actual] ) )
+		formatString: #,##0
+		lineageTag: 1da8cae9-6cef-5878-9a8b-349201361e6c
+
+	/// Average miss of always guessing the usual count, vehicles an hour
+	measure 'Usual count error' = AVERAGEX ( Forecasts, ABS ( Forecasts[Usual] - Forecasts[Actual] ) )
+		formatString: #,##0
+		lineageTag: c873f181-f078-5952-a9a3-38854b38ae0d
+
+	/// How much smaller the forecast's average miss is than the usual count's
+	measure 'Improvement on usual' = DIVIDE ( [Usual count error] - [Forecast error], [Usual count error] )
+		formatString: 0.0%
+		lineageTag: e41cd963-1041-5406-803c-664ca5b8b87c
+
+	/// Hours and directions tested
+	measure 'Hours tested' = COUNTROWS ( Forecasts )
+		formatString: #,##0
+		lineageTag: 614c944e-7fdb-55c6-8ac8-cb62986df0fd
+
+	/// Average vehicles an hour, counted
+	measure 'Actual vehicles' = AVERAGE ( Forecasts[Actual] )
+		formatString: #,##0
+		lineageTag: 09df7426-434e-5d14-adc6-d303dc85a5b1
+
+	/// Average vehicles an hour, forecast
+	measure 'Forecast vehicles' = AVERAGE ( Forecasts[Forecast] )
+		formatString: #,##0
+		lineageTag: bd768c6e-3c47-56a1-b709-d8035a5e132e
+
+	/// Average vehicles an hour, usual count
+	measure 'Usual vehicles' = AVERAGE ( Forecasts[Usual] )
+		formatString: #,##0
+		lineageTag: 7d99b5ed-cb06-5d64-b1e4-be68f6d88b3c
+
+	column Date
+		dataType: dateTime
+		formatString: ddd, mmm d
+		lineageTag: d6414117-d2ec-5b57-9dd7-56a39f60060d
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 932b89e3-fb12-591d-94e5-cdbc59dd77cf
+		summarizeBy: none
+		sourceColumn: hour
+
+	column Direction
+		dataType: string
+		lineageTag: 264d5bb8-b3b5-5a42-ab85-11efc07d77b8
+		summarizeBy: none
+		sourceColumn: direction
+
+	column Actual
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c954fb8-6a67-5b89-83b7-53fb706a6b80
+		summarizeBy: none
+		sourceColumn: actual
+
+	column Forecast
+		dataType: int64
+		formatString: 0
+		lineageTag: 51baab7a-d557-58d4-90ec-b32afe4a5763
+		summarizeBy: none
+		sourceColumn: forecast
+
+	column Usual
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f3c8fe6-adb9-5b4e-962e-da276abe1037
+		summarizeBy: none
+		sourceColumn: usual
+
+	column Concert
+		dataType: int64
+		formatString: 0
+		lineageTag: 56ca97ce-536d-58fd-a82e-535ac08ebc0c
+		summarizeBy: none
+		sourceColumn: concert
+
+	column Holiday
+		dataType: int64
+		formatString: 0
+		lineageTag: dbd0fe90-3cdb-5a3e-b220-9a2b71807188
+		summarizeBy: none
+		sourceColumn: holiday
+
+	partition Forecasts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "forecast_2h.csv"), [Delimiter = ",", Encoding = 65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"date", "hour", "direction", "actual", "forecast", "usual", "concert", "holiday"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"date", type date}, {"hour", Int64.Type}, {"direction", type text}, {"actual", Int64.Type}, {"forecast", Int64.Type}, {"usual", Int64.Type}, {"concert", Int64.Type}, {"holiday", Int64.Type}}, "en-US")
+				in
+				    Typed

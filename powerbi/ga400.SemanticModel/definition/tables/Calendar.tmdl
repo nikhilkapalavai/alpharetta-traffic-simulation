@@ -1,0 +1,57 @@
+/// Every day of 2025, shared by the tables with dates.
+table Calendar
+	lineageTag: f97ee764-f55b-58f5-9a96-06332ca21e82
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: ddd, mmm d
+		lineageTag: 1527c861-ab70-5d70-a6fc-36500f4e440b
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Month number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4ab9e6e5-c95b-5708-b365-06bee22275ac
+		summarizeBy: none
+		sourceColumn: Month number
+
+	column Month
+		dataType: string
+		lineageTag: d68f909e-72ec-5675-84d7-8f50b824ee94
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month number'
+
+	column 'Weekday number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: de10f2d1-bdaf-5298-a0e4-632f2030349b
+		summarizeBy: none
+		sourceColumn: Weekday number
+
+	column Weekday
+		dataType: string
+		lineageTag: 4b605bf9-bdac-5e09-adda-136386fa0e65
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: 'Weekday number'
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    Days = List.Dates(#date(2025, 1, 1), 365, #duration(1, 0, 0, 0)),
+				    Dates = Table.FromColumns({Days}, type table [Date = date]),
+				    MonthNumber = Table.AddColumn(Dates, "Month number", each Date.Month([Date]), Int64.Type),
+				    MonthName = Table.AddColumn(MonthNumber, "Month", each Date.ToText([Date], "MMM", "en-US"), type text),
+				    DayNumber = Table.AddColumn(MonthName, "Weekday number", each Date.DayOfWeek([Date], Day.Monday), Int64.Type),
+				    DayName = Table.AddColumn(DayNumber, "Weekday", each Date.DayOfWeekName([Date], "en-US"), type text)
+				in
+				    DayName
